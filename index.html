@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparador de presupuestos · Casamiento</title>
+<style>
+  :root{
+    --bg:#16110f;--panel:#211a17;--panel-2:#2b211c;
+    --line:rgba(214,184,140,0.16);--line-strong:rgba(214,184,140,0.34);
+    --gold:#c9a35e;--gold-soft:#e0c896;--ink:#f3ead9;--ink-soft:#b8ab95;--ink-faint:#8a7e6b;
+    --green:#7bbf8f;--amber:#e0a94b;--red:#d97a6c;--rad:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Helvetica Neue',Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;padding:0 0 80px}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+  header.hero{padding:54px 22px 34px;text-align:center;border-bottom:1px solid var(--line);background:radial-gradient(120% 90% at 50% -20%, rgba(201,163,94,0.10), transparent 60%)}
+  .hero .mark{font-family:Georgia,serif;font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  .hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.12}
+  .hero h1 em{color:var(--gold-soft);font-style:italic}
+  .hero p{color:var(--ink-soft);max-width:580px;margin:16px auto 0;font-size:15px}
+  .searchbar{position:relative;max-width:620px;margin:28px auto 0}
+  .searchbar input{width:100%;background:var(--panel);border:1px solid var(--line-strong);color:var(--ink);border-radius:40px;padding:15px 50px;font-size:15px;font-family:inherit}
+  .searchbar input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .searchbar .ico{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:17px}
+  .searchbar .clr{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:20px;display:none}
+  .searchbar .clr.show{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px;margin:14px auto 0}
+  .chip{background:var(--panel-2);border:1px solid var(--line);color:var(--ink-soft);border-radius:30px;padding:6px 14px;font-size:12.5px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--gold);color:var(--gold-soft)}
+  .searchinfo{text-align:center;color:var(--gold-soft);font-size:13px;margin:14px auto 0;min-height:18px}
+  .controls{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:center;margin:26px auto 8px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad)}
+  .ctl{display:flex;flex-direction:column;gap:7px}
+  .ctl label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .guests-row{display:flex;align-items:center;gap:14px}
+  input[type=range]{width:230px;accent-color:var(--gold)}
+  .guests-val{font-family:Georgia,serif;font-size:30px;color:var(--gold-soft);min-width:54px;text-align:center}
+  select,input[type=text],input[type=number],textarea{background:var(--panel-2);border:1px solid var(--line-strong);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .note{text-align:center;color:var(--ink-faint);font-size:12.5px;margin:14px auto 0;max-width:660px}
+  .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:18px auto 0;font-size:12.5px;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .ic{width:17px;height:17px;flex:none}
+  .ic.yes{color:var(--green)}.ic.no{color:var(--red)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:46px 0 18px}
+  .sec-head .n{font-family:Georgia,serif;font-style:italic;color:var(--gold);font-size:20px}
+  .sec-head h2{font-weight:500;font-size:19px}
+  .sec-head .line{flex:1;height:1px;background:var(--line)}
+  .rank{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px 22px;position:relative;transition:border-color .2s}
+  .card:hover{border-color:var(--line-strong)}
+  .card.win{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,163,94,0.25)}
+  .card.pending{opacity:.92;border-style:dashed}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .pos{font-family:Georgia,serif;font-size:34px;color:var(--gold-soft);line-height:1;min-width:46px}
+  .card.win .pos{color:var(--gold)}
+  .vname{font-size:20px;font-weight:500}
+  .vmeta{color:var(--ink-faint);font-size:13px;margin-top:3px}
+  .badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:30px;border:1px solid var(--line-strong);color:var(--gold-soft);margin-top:10px}
+  .badge.pend{color:var(--amber);border-color:rgba(224,169,75,.4)}
+  .price{text-align:right}
+  .price .big{font-family:Georgia,serif;font-size:30px}
+  .price .pp{color:var(--ink-faint);font-size:12.5px;margin-top:2px}
+  .price .warn{color:var(--amber)}
+  .price .tbd{font-family:Georgia,serif;font-size:20px;color:var(--amber)}
+  .links{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .lnk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--gold-soft);background:var(--panel-2);border:1px solid var(--line-strong);border-radius:30px;padding:7px 14px;text-decoration:none;transition:.15s;cursor:pointer}
+  .lnk:hover{border-color:var(--gold);background:rgba(201,163,94,0.12)}
+  .lnk svg{width:15px;height:15px;fill:currentColor;flex:none}
+  .lnk.photos{color:var(--ink);background:rgba(201,163,94,0.16);border-color:var(--gold)}
+  .incl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .incl-item{display:flex;align-items:center;gap:8px;font-size:13px}
+  .incl-item.has{color:var(--ink-soft)}
+  .incl-item.hasnt{color:var(--ink-faint)}
+  .incl-item .ic{width:16px;height:16px}
+  .facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .fact{font-size:12px;color:var(--ink-soft);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .fact b{color:var(--gold-soft);font-weight:500}
+  .fact.hit{border-color:var(--gold);background:rgba(201,163,94,0.10)}
+  mark{background:rgba(201,163,94,0.30);color:var(--gold-soft);border-radius:3px;padding:0 2px}
+  .pc{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:16px}
+  @media(max-width:620px){.pc{grid-template-columns:1fr}}
+  .pc h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  .pc ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+  .pc li{font-size:13.5px;color:var(--ink-soft);padding-left:18px;position:relative}
+  .pc li.pro::before{content:"+";position:absolute;left:0;color:var(--green);font-weight:700}
+  .pc li.con::before{content:"–";position:absolute;left:2px;color:var(--red);font-weight:700}
+  .incl{margin-top:14px;font-size:13px;color:var(--ink-faint)}
+  .incl b{color:var(--ink-soft);font-weight:500}
+  .pendmsg{margin-top:14px;font-size:13px;color:var(--amber)}
+  .del{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:18px;padding:4px}
+  .del:hover{color:var(--red)}
+  .empty{text-align:center;color:var(--ink-faint);padding:40px 20px;font-size:14px}
+  .bars{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:24px}
+  .bar-row{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:14px;margin-bottom:14px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-name{font-size:14px;color:var(--ink-soft);text-align:right}
+  .bar-track{height:26px;background:var(--panel-2);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;transition:width .5s ease}
+  .bar-amt{font-family:Georgia,serif;font-size:15px;min-width:88px;text-align:right}
+  @media(max-width:560px){.bar-row{grid-template-columns:100px 1fr}.bar-amt{grid-column:2;text-align:left;min-width:0}}
+  details.add{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+  details.add summary{cursor:pointer;padding:18px 22px;font-size:15px;font-weight:500;list-style:none;display:flex;align-items:center;gap:10px;color:var(--gold-soft)}
+  details.add summary::-webkit-details-marker{display:none}
+  details.add summary .plus{font-size:20px;color:var(--gold)}
+  .form-body{padding:6px 22px 24px;border-top:1px solid var(--line)}
+  .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+  .field textarea{min-height:62px;resize:vertical}
+  .hint{font-size:11.5px;color:var(--ink-faint)}
+  .actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+  button.primary{background:var(--gold);color:#1a130c;border:none;border-radius:9px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  button.primary:hover{background:var(--gold-soft)}
+  button.ghost{background:none;border:1px solid var(--line-strong);color:var(--ink-soft);border-radius:9px;padding:11px 18px;font-size:14px;cursor:pointer}
+  button.ghost:hover{border-color:var(--gold);color:var(--gold-soft)}
+  .mode-toggle{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .mode-toggle button{background:var(--panel-2);border:1px solid var(--line);color:var(--ink-soft);border-radius:30px;padding:6px 14px;font-size:12.5px;cursor:pointer}
+  .mode-toggle button.on{border-color:var(--gold);color:var(--gold-soft)}
+  footer{text-align:center;color:var(--ink-faint);font-size:12px;margin-top:50px;padding:0 22px}
+  .reset{background:none;border:none;color:var(--ink-faint);cursor:pointer;text-decoration:underline;font-size:12px}
+  .reset:hover{color:var(--red)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="mark">Civil · Bodas · Josefina Alen</div>
+  <h1>¿Dónde nos <em>casamos</em>?</h1>
+  <p>Compará salones, mirá qué incluye y qué no cada uno, buscá lo que te importe y entrá a sus redes para ver fotos.</p>
+  <div class="searchbar">
+    <span class="ico">⌕</span>
+    <input type="text" id="search" placeholder="Buscar: estacionamiento, Palermo, lluvia, vegano, DJ…" autocomplete="off">
+    <button class="clr" id="clrSearch" title="Limpiar">×</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="searchinfo" id="searchInfo"></div>
+  <div class="legend">
+    <span><svg class="ic yes" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.4z"/></svg> Incluido</span>
+    <span><svg class="ic no" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7L12 12l-6.3-6.3-1.4 1.4L10.6 13l-6.3 6.3 1.4 1.4L12 14.4l6.3 6.3 1.4-1.4L13.4 13l6.3-6.3z"/></svg> No incluido / aparte</span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="controls">
+    <div class="ctl"><label>Cantidad de invitados</label><div class="guests-row"><input type="range" id="guests" min="20" max="200" value="110" step="5"><span class="guests-val" id="guestsVal">110</span></div></div>
+    <div class="ctl"><label>Barra de alcohol</label><select id="alcohol"><option value="con">Incluir barra con alcohol</option><option value="sin">Solo bebidas sin alcohol</option></select></div>
+    <div class="ctl"><label>Ordenar por</label><select id="sortBy"><option value="precio">Precio (menor a mayor)</option><option value="nombre">Nombre</option></select></div>
+  </div>
+  <p class="note">Totales con IVA (21%), estimativos, con una combinación de menú y barra de referencia por salón. Sirven para comparar entre sí, no como valor final. Los lugares marcados “a cotizar” todavía no enviaron presupuesto.</p>
+  <div class="sec-head"><span class="n">i.</span><h2>Ranking</h2><div class="line"></div></div>
+  <div class="rank" id="rank"></div>
+  <div class="sec-head"><span class="n">ii.</span><h2>Comparación visual de costo total</h2><div class="line"></div></div>
+  <div class="bars" id="bars"></div>
+  <details class="add">
+    <summary><span class="plus">+</span> Agregar otro presupuesto</summary>
+    <div class="form-body">
+      <p class="hint" style="margin-top:14px">Lo que escribas también se vuelve buscable.</p>
+      <div class="mode-toggle" id="modeToggle">
+        <button data-mode="pp" class="on">Cotiza por persona</button>
+        <button data-mode="fijo">Precio cerrado total</button>
+        <button data-mode="mixto">Renta fija + menú por persona</button>
+      </div>
+      <div class="fg">
+        <div class="field"><label>Nombre del salón</label><input type="text" id="f_name" placeholder="La Quinta"></div>
+        <div class="field"><label>Zona / barrio</label><input type="text" id="f_zone" placeholder="Palermo"></div>
+        <div class="field"><label>Capacidad máxima</label><input type="number" id="f_cap" placeholder="150"></div>
+      </div>
+      <div class="fg" id="priceFields"></div>
+      <div class="fg">
+        <div class="field"><label>Instagram (link)</label><input type="text" id="f_ig" placeholder="https://instagram.com/..."></div>
+        <div class="field"><label>Web (link)</label><input type="text" id="f_web" placeholder="https://..."></div>
+        <div class="field"><label>Dirección</label><input type="text" id="f_dir" placeholder="Av. Siempre Viva 123"></div>
+        <div class="field"><label>Estacionamiento</label><input type="text" id="f_park" placeholder="50 autos sin cargo"></div>
+        <div class="field"><label>Plan de lluvia</label><input type="text" id="f_rain" placeholder="cubierto hasta 100"></div>
+        <div class="field"><label>Formas de pago</label><input type="text" id="f_pay" placeholder="efectivo, 3 cuotas"></div>
+      </div>
+      <div class="fg"><div class="field" style="grid-column:1/-1"><label>¿Qué incluye / otros datos?</label><textarea id="f_incl" placeholder="Espacio, menú, personal, DJ, pista, horarios…"></textarea></div></div>
+      <div class="fg">
+        <div class="field"><label>A favor (separá con ;)</label><textarea id="f_pros" placeholder="Todo incluido; linda casa"></textarea></div>
+        <div class="field"><label>En contra (separá con ;)</label><textarea id="f_cons" placeholder="Lejos; chico"></textarea></div>
+      </div>
+      <div class="actions"><button class="primary" id="addBtn">Guardar presupuesto</button><button class="ghost" id="clearForm">Limpiar</button></div>
+    </div>
+  </details>
+  <footer><p>Tus datos quedan guardados en este navegador. &nbsp;·&nbsp; <button class="reset" id="resetAll">Restablecer a los originales</button></p></footer>
+</div>
+<script>
+const IVA=1.21;
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const fmtM=n=>'$'+(n/1e6).toFixed(1)+'M';
+const IG_SVG='<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.55.21.95.47 1.37.89.42.42.68.82.89 1.37.17.4.37 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2a3.7 3.7 0 01-.89 1.37c-.42.42-.82.68-1.37.89-.4.17-1 .37-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42a3.7 3.7 0 01-1.37-.89 3.7 3.7 0 01-.89-1.37c-.17-.4-.37-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.21-.55.47-.95.89-1.37.42-.42.82-.68 1.37-.89.4-.17 1-.37 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 3.5a6.3 6.3 0 100 12.6 6.3 6.3 0 000-12.6zm0 10.4a4.1 4.1 0 110-8.2 4.1 4.1 0 010 8.2zm6.5-10.6a1.47 1.47 0 11-2.95 0 1.47 1.47 0 012.95 0z"/></svg>';
+const WEB_SVG='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15.7 15.7 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4c.8 1.2 1.4 2.5 1.8 4h-3.6c.4-1.5 1-2.8 1.8-4zM4.3 14a8 8 0 010-4h3.4a16.6 16.6 0 000 4H4.3zm.8 2h3a15.7 15.7 0 001.3 3.4A8 8 0 015.1 16zM8.1 8h-3a8 8 0 014.3-3.4A15.7 15.7 0 008.1 8zM12 20c-.8-1.2-1.4-2.5-1.8-4h3.6c-.4 1.5-1 2.8-1.8 4zm2.3-6H9.7a14.7 14.7 0 010-4h4.6a14.7 14.7 0 010 4zm.6 5.4a15.7 15.7 0 001.3-3.4h3a8 8 0 01-4.3 3.4zM16.3 14a16.6 16.6 0 000-4h3.4a8 8 0 010 4h-3.4z"/></svg>';
+const CAM_SVG='<svg viewBox="0 0 24 24"><path d="M9 3L7.2 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.2L15 3H9zm3 5a5.5 5.5 0 110 11 5.5 5.5 0 010-11zm0 2a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>';
+const YES='<svg class="ic yes" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.4z"/></svg>';
+const NO='<svg class="ic no" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7L12 12l-6.3-6.3-1.4 1.4L10.6 13l-6.3 6.3 1.4 1.4L12 14.4l6.3 6.3 1.4-1.4L13.4 13l6.3-6.3z"/></svg>';
+
+// orden y etiquetas de los items de incluye/no incluye
+const FEATS=[
+  ['espacio','Espacio exclusivo'],['comida','Comida / catering'],['sinAlc','Bebida sin alcohol'],
+  ['alcohol','Barra con alcohol'],['dj','DJ / música'],['mobiliario','Mobiliario y vajilla'],
+  ['planner','Wedding planner'],['estac','Estacionamiento'],['pista','Pista de baile'],['veg','Opciones sin TACC / vegano']
+];
+
+const SEED=[
+  {id:'bravo',name:'Eventos Bravo',zone:'Belgrano R',cap:230,badge:'El patio más grande',
+   ig:'https://www.instagram.com/piensatebravo/',web:'',photos:'https://www.instagram.com/piensatebravo/',
+   dir:'Cap. Gral. Ramón Freire 2252, Belgrano R, CABA',park:'No mencionado',
+   rain:'Salones internos cubiertos (Piu Avanti, Alma Fuerte) + patio',
+   pay:'Efectivo o +IVA con factura. Seña 30%. Validez 10 días',horario:'Eventos de 4 horas. Civil, de día o de noche',
+   extra:'Patio cócktail hasta 230 personas, jardín privado y 2 salones. Menú Bravo Gourmet, Tapeo o Pizza, con versión vegana. Café, brindis y 1 coctel incluidos. Barra premium "Bravo Experience" con cócteles de autor. OJO: sin DJ en el patio (zona residencial), música ambiental; DJ solo en salón interno.',
+   incl:'Menú degustación continua (recepción + principal + postre), bebidas línea Pepsi, 1 coctel o cerveza, brindis y café.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:1,dj:0,mobiliario:1,planner:0,estac:0,pista:0,veg:1},
+   pros:['El más económico por lejos','Patio grande y verde para cóctel','Versión vegana completa','Barra de autor disponible'],
+   cons:['Sin DJ en el patio (música ambiental)','Eventos de solo 4 horas','Estacionamiento no mencionado'],
+   cost:n=>{const m=65500*n,a=36500*n;return{sin:m,con:m+a}}},
+  {id:'congo',name:'Congo Club Cultural',zone:'Palermo Soho',cap:180,badge:'Jardín selvático',
+   ig:'https://www.instagram.com/congobuenosaires/',web:'https://congoclubcultural.com.ar/festejos-en-congo/',photos:'https://www.instagram.com/congobuenosaires/',
+   dir:'Honduras 5329, Palermo Soho',park:'No mencionado',
+   rain:'Salón cubierto + galería semicubierta + jardín al aire libre',
+   pay:'Efectivo o +IVA con factura. Seña 50% (o 30%). Saldo 1 semana antes',horario:'Mediodía hasta 19 h (tarifa reducida). 4, 6 u 8 horas',
+   extra:'Jardín selvático en pleno Palermo, galería semicubierta y salón con sonido de alta fidelidad. Crew de DJs con +15 años. Catering orgánico cocinado al momento: tapas, pizzas al horno de barro o cazuelas. Open bar simple o con tragos. Pantalla y proyector $300.000. Menores 12 años 50%, menores 4 gratis.',
+   incl:'Alquiler (mobiliario, seguridad, personal, sonido y luces) + catering (tapas/pizza/cazuelas + open bar) por persona.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:1,dj:1,mobiliario:1,planner:0,estac:0,pista:1,veg:1},
+   pros:['Jardín selvático único en Palermo','DJ y sonido propios incluidos','Catering orgánico al momento','Tarifa mediodía conveniente'],
+   cons:['Alquiler + catering se suman aparte','Estacionamiento no mencionado','Capacidad hasta 180'],
+   cost:n=>{const renta=2000000;const cat=80000*n;const trag=30000*n;return{sin:renta+cat,con:renta+cat+trag}}},
+  {id:'tomate',name:'Tomate',zone:'Rosedal / Soho · Palermo',cap:200,badge:'Cóctel bandejeado',
+   ig:'',web:'https://www.tomate.com.ar/eventos',photos:'https://www.tomate.com.ar/eventos',
+   dir:'Rosedal: Av. Infanta Isabel 555 · Soho: El Salvador 4676',park:'No mencionado en el presupuesto',
+   rain:'Cubierto: Rosedal hasta 130, Soho hasta 80',pay:'Efectivo, dólares, transferencia, tarjeta. Seña 50%',horario:'Mediodía, inicio entre 11 y 13 h. Hasta 5 h de evento',
+   extra:'Pista de baile en parque. DJ con sonido bi-amplificado y 2 micrófonos. Temporada media (mayo) 20% off en espacio. Mesa dulce y torta opcionales. Wedding planner opcional $550.000. Estación mediterránea y coctelería premium adicionales.',
+   incl:'Espacio exclusivo, menú cóctel 3 pasos, bebidas sin alcohol, personal completo, DJ y sonido.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:0,dj:1,mobiliario:1,planner:0,estac:0,pista:1,veg:1},
+   pros:['Todo casi cerrado en un número','Formato cóctel ideal para civil de día','Buena cocina, 3 pasos','Ordenado para comparar'],
+   cons:['Alcohol y mesa dulce aparte','Mínimo 80-100 personas'],
+   cost:n=>{const m=164800*n,a=45000*n;return{sin:m,con:m+a}}},
+  {id:'coghlan',name:'Estilo Coghlan',zone:'Coghlan',cap:200,badge:'Todo incluido',
+   ig:'',web:'https://www.estilocoghlan.com/',photos:'https://www.estilocoghlan.com/',
+   dir:'Barrio de Coghlan, CABA',park:'No especificado',rain:'Salón cubierto + parque con gazebo entelado',
+   pay:'50% al contratar, 50% 15 días antes. Se ajusta por IPC. No incluye IVA',horario:'6 h de evento, mediodía o atardecer (inicio hasta 20 h). Hora extra $600.000',
+   extra:'Incluye DJ y técnica con luces láser, cabezal robótico y esferas espejadas. Wedding planner y supervisora. Mantelería, mesas y sillas tiffany. Impuestos a la música incluidos. Versión descontracturada $149.000 base 60. Salón bonificado desde 100 cubiertos.',
+   incl:'Espacio (bonificado desde 100 cubiertos), recepción, plato principal, postre, bebidas sin alcohol, DJ y técnica, wedding planner, barra nacional.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:1,dj:1,mobiliario:1,planner:1,estac:0,pista:1,veg:1},
+   pros:['El más "todo incluido"','Wedding planner y DJ adentro','Salón bonificado desde 100','Precio competitivo'],
+   cons:['Estética más tradicional (gazebo)','Base pensada para fiesta de noche'],
+   cost:n=>{const b=144000*n,s=n>=100?0:3600000;return{sin:b*0.82+s,con:b+s}}},
+  {id:'abierto',name:'El Abierto',zone:'Saavedra',cap:200,badge:'Salón con parque',
+   ig:'',web:'https://elabiertoeventos.com/',photos:'https://elabiertoeventos.com/',
+   dir:'Av. Triunvirato 6385, Saavedra',park:'Sí, sin cargo: 150 autos (noche) / 80 autos (día)',
+   rain:'Salón principal + 3 galerías cubiertas, ambiente climatizado',
+   pay:'Efectivo, tarjeta, transferencia, cheque. Seña 50% o 100% renta. Grupo electrógeno opcional $414.000',horario:'Jornada de 8 h de evento + armado y desarme',
+   extra:'Parque 1400 m2, jardín 1080 m2, pista de baile, guardarropas, habitación climatizada, WIFI, cocina profesional y parrillas. 3 barras según invitados. Foto y video sugerido Smile Photo. Técnica y DJ por proveedor externo. Menú internacional con opciones sin TACC, veggie y vegano. Menú infantil.',
+   incl:'Renta del salón (8h) con personal, mobiliario, estacionamiento y clima. Menú cóctel por persona y packs de bebida aparte.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:1,dj:0,mobiliario:1,planner:0,estac:1,pista:1,veg:1},
+   pros:['El más grande, parque y pista','Pensado para fiesta con baile','Mucho mobiliario incluido','Estacionamiento propio amplio'],
+   cons:['Renta + menú + bebida por separado','Sobredimensionado para civil chico','DJ/ambientación aparte'],
+   cost:n=>{const r=4780000,m=122000*n,a=64000*n;return{sin:r+m,con:r+m+a}}},
+  {id:'milion',name:'Milión',zone:'Recoleta',cap:350,badge:'Casa 1913 · único',
+   ig:'',web:'https://www.milion.com.ar/eventos/bodas/',photos:'https://www.milion.com.ar/eventos/bodas/',
+   dir:'Paraná 1048, Capital Federal',park:'No mencionado',
+   rain:'Casa con espacios cubiertos en 3 plantas + jardín en planta baja',
+   pay:'Efectivo, dólares, transferencia, tarjeta (3 cuotas con interés) o Mercado Pago (+7%). Seña = alquiler',horario:'Sectores por 4 h, se pueden sumar horas extra. Atención lun a mié 11-17 h',
+   extra:'Ceremonia civil en la casa sin costo adicional. DJ set x Milión $650.000, con iluminación $850.000. Músicos en vivo: jazz, violinistas, pianistas. Tortas $69.000 (varias sin TACC y veganas). Cazuelas y sándwiches adicionales. Propina sugerida 10%.',
+   incl:'Por módulos: alquiler de sector + menú (cóctel/premium/banquete) + tipo de barra. Civil en la casa sin cargo extra.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:1,dj:0,mobiliario:1,planner:0,estac:0,pista:0,veg:1},
+   pros:['Estética bohemia única','Ceremonia civil sin costo','Muy flexible por módulos','Agenda cultural propia'],
+   cons:['Hay que sumar todo por separado','DJ es adicional ($650.000)','Mejor para 20-50 personas'],
+   cost:n=>{const p=1160000,m=53400*n,a=48000*n;return{sin:p+m,con:p+m+a}}},
+  {id:'selena',name:'Selena · El Tambito',zone:'Coghlan',cap:150,badge:'Casa histórica 1877',
+   ig:'https://www.instagram.com/selenacocina',web:'',photos:'https://www.instagram.com/selenacocina',
+   dir:'Casa El Tambito, Coghlan. Estacionamiento sobre Av. Adolfo Berro',park:'Sí, estacionamiento libre sobre Av. Adolfo Berro',
+   rain:'4 espacios cubiertos (155 m2) + galería cubierta 65 m2 + parque 478 m2',
+   pay:'Efectivo, transferencia, cheque (Artideli SRL). Seña 50%, saldo 10 días antes. Validez 30 días',horario:'Uso exclusivo 12 a 16 h (civil de día). Hora extra proporcional',
+   extra:'Casa histórica de 1877 restaurada, 4 salas + sala VIP + galería + parque. Chef ejecutiva Romi Stoppani. Menú cóctel bandejeado con opciones sin TACC, vegetariano y vegano. Servicio 10% aparte. Capacidad con jardín hasta 150. No incluye DJ ni pista.',
+   incl:'Uso exclusivo (12-16h), cóctel bandejeado, bebidas sin alcohol y brindis. Servicio (10%) y alcohol aparte.',
+   feats:{espacio:1,comida:1,sinAlc:1,alcohol:0,dj:0,mobiliario:1,planner:0,estac:1,pista:0,veg:1},
+   pros:['La casa más linda, restaurada','Chef con identidad propia','Estacionamiento libre','Espacio privado con parque'],
+   cons:['Precio salta fuerte tras 50 personas','Alcohol y servicio no incluidos','El más caro a 110'],
+   cost:n=>{const e=Math.max(0,n-50)*100000,b=9000000+e,a=43500*n;return{sin:b,con:b+a}}},
+  // ---- pendientes de cotizar ----
+  {id:'ceretti',name:'Ceretti',zone:'Villa Urquiza',cap:null,badge:'A cotizar',pending:true,respondio:'Respondió: Sí',
+   ig:'https://www.instagram.com/cerettiok/',web:'',photos:'https://www.instagram.com/cerettiok/',
+   dir:'Villa Urquiza, CABA',park:'',rain:'',pay:'',horario:'',extra:'Restaurante. Respondió que sí hace eventos. Falta pedir presupuesto formal.',incl:'',feats:null,pros:[],cons:[]},
+  {id:'augusto',name:'Augusto & Ros',zone:'Núñez',cap:null,badge:'A cotizar',pending:true,respondio:'Respondió: volver a escribir',
+   ig:'',web:'https://augustoyros.com/',photos:'https://augustoyros.com/',
+   dir:'Núñez, CABA',park:'',rain:'',pay:'',horario:'',extra:'Salón de eventos. Pidieron volver a escribir para cotizar.',incl:'',feats:null,pros:[],cons:[]},
+  {id:'amarradero',name:'Punto Amarradero',zone:'Núñez',cap:null,badge:'A cotizar',pending:true,respondio:'Respondió: solo de noche',
+   ig:'',web:'https://puntoamarradero.com.ar/',photos:'https://puntoamarradero.com.ar/',
+   dir:'Núñez, CABA',park:'',rain:'',pay:'',horario:'Solo eventos de noche (no civil de día)',extra:'Salón. Hace eventos solo de noche, así que puede no servir para un civil al mediodía.',incl:'',feats:null,pros:[],cons:['Solo de noche']},
+  {id:'buchardo',name:'Club Buchardo',zone:'Núñez',cap:null,badge:'A cotizar',pending:true,respondio:'Respondió: no',
+   ig:'',web:'',photos:'',
+   dir:'Núñez, CABA',park:'',rain:'',pay:'',horario:'',extra:'Restaurante. Por ahora respondió que no. Sin link disponible.',incl:'',feats:null,pros:[],cons:['Por ahora dijeron que no']},
+  {id:'hipico',name:'Hípico Argentino',zone:'Núñez',cap:null,badge:'A cotizar',pending:true,respondio:'Respondió: no',
+   ig:'https://www.instagram.com/clubhipicoargentino/',web:'',photos:'https://www.instagram.com/clubhipicoargentino/',
+   dir:'Núñez, CABA',park:'',rain:'',pay:'',horario:'',extra:'Club. Por ahora respondió que no hace el evento.',incl:'',feats:null,pros:[],cons:['Por ahora dijeron que no']}
+];
+const CHIPS=['estacionamiento','Palermo','Coghlan','lluvia','pista','vegano','DJ','jardín','a cotizar'];
+let venues=load();
+function load(){try{const c=JSON.parse(localStorage.getItem('vc_custom')||'[]');return[...SEED,...c]}catch(e){return[...SEED]}}
+function saveCustom(l){localStorage.setItem('vc_custom',JSON.stringify(l))}
+function getCustom(){try{return JSON.parse(localStorage.getItem('vc_custom')||'[]')}catch(e){return[]}}
+function totalFor(v,n,al){if(v.pending||!v.cost)return null;let r=v.cost?v.cost(n):null;return(al==='con'?r.con:r.sin)*IVA}
+function blob(v){return[v.name,v.zone,v.badge,v.dir,v.park,v.rain,v.pay,v.horario,v.extra,v.incl,v.respondio||'',(v.pros||[]).join(' '),(v.cons||[]).join(' ')].join(' · ').toLowerCase()}
+function matches(v,q){if(!q)return true;return q.split(/\s+/).every(w=>blob(v).includes(w))}
+function hl(t,q){if(!q||!t)return esc(t||'');let o=esc(t);q.split(/\s+/).filter(Boolean).forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');o=o.replace(re,'<mark>$1</mark>')});return o}
+function linksHtml(v){let h='';if(v.ig)h+=`<a class="lnk" href="${esc(v.ig)}" target="_blank" rel="noopener">${IG_SVG}Instagram</a>`;if(v.web)h+=`<a class="lnk" href="${esc(v.web)}" target="_blank" rel="noopener">${WEB_SVG}Web</a>`;const ph=v.photos||v.ig||v.web;if(ph)h+=`<a class="lnk photos" href="${esc(ph)}" target="_blank" rel="noopener">${CAM_SVG}Ver fotos</a>`;return h?`<div class="links">${h}</div>`:''}
+function featsHtml(v){if(!v.feats)return '';return `<div class="incl-grid">`+FEATS.map(([k,label])=>{const has=v.feats[k];return `<div class="incl-item ${has?'has':'hasnt'}">${has?YES:NO}<span>${label}</span></div>`}).join('')+`</div>`}
+function render(){
+  const n=+document.getElementById('guests').value,al=document.getElementById('alcohol').value,sortBy=document.getElementById('sortBy').value;
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  document.getElementById('guestsVal').textContent=n;
+  document.getElementById('clrSearch').classList.toggle('show',!!q);
+  let all=venues.map(v=>({v,total:totalFor(v,n,al),over:v.cap&&n>v.cap,match:matches(v,q),pending:!!v.pending}));
+  let rows=all.filter(r=>r.match);
+  // ordenar: con precio primero (por el criterio), pendientes al final
+  rows.sort((a,b)=>{
+    if(a.pending!==b.pending)return a.pending?1:-1;
+    if(a.pending&&b.pending)return a.v.name.localeCompare(b.v.name);
+    if(sortBy==='precio')return a.total-b.total;
+    return a.v.name.localeCompare(b.v.name);
+  });
+  const info=document.getElementById('searchInfo');
+  info.textContent=q?`${rows.length} ${rows.length===1?'lugar coincide':'lugares coinciden'} con “${q}”`:'';
+  const palette=['#c9a35e','#bda86f','#b0a472','#a9a07a','#9c9178','#94937f','#d97a6c'];
+  const rank=document.getElementById('rank');
+  if(rows.length===0){rank.innerHTML=`<div class="empty">Ningún lugar coincide con “${esc(q)}”. Probá otra palabra (estacionamiento, jardín, a cotizar…).</div>`}
+  else{let priced=0;rank.innerHTML=rows.map((r)=>{
+    const v=r.v;const isCustom=!v.cost&&!v.pending;
+    if(!r.pending)priced++;
+    const pros=(v.pros||[]).map(p=>`<li class="pro">${hl(p,q)}</li>`).join('');
+    const cons=(v.cons||[]).map(c=>`<li class="con">${hl(c,q)}</li>`).join('');
+    const win=(!r.pending&&priced===1&&sortBy==='precio'&&!q);
+    const facts=[['Dirección',v.dir],['Estacionamiento',v.park],['Lluvia',v.rain],['Horario',v.horario],['Pago',v.pay]].filter(f=>f[1]).map(f=>{
+      const hit=q&&q.split(/\s+/).some(w=>(f[1]||'').toLowerCase().includes(w)||f[0].toLowerCase().includes(w));
+      return `<div class="fact ${hit?'hit':''}"><b>${f[0]}:</b> ${hl(f[1],q)}</div>`}).join('');
+    const priceBlock=r.pending
+      ? `<div class="price"><div class="tbd">A cotizar</div><div class="pp">${esc(v.respondio||'')}</div></div>`
+      : `<div class="price"><div class="big ${r.over?'warn':''}">${fmt(r.total)}</div><div class="pp ${r.over?'warn':''}">${fmt(Math.round(r.total/n))} por persona${r.over?' · supera capacidad':''}</div></div>`;
+    const ex=v.extra?`<div class="${r.pending?'pendmsg':'incl'}">${r.pending?'':'<b>Más:</b> '}${hl(v.extra,q)}</div>`:'';
+    return `<div class="card ${win?'win':''} ${r.pending?'pending':''}">${isCustom?`<button class="del" onclick="removeVenue('${v.id}')" title="Eliminar">×</button>`:''}
+      <div class="top"><div style="display:flex;gap:16px;align-items:flex-start"><div class="pos">·</div>
+      <div><div class="vname">${hl(v.name,q)}</div><div class="vmeta">${hl(v.zone||'',q)}${v.cap?` · cap. ${v.cap} pers.`:''}</div>${v.badge?`<span class="badge ${r.pending?'pend':''}">${hl(v.badge,q)}</span>`:''}</div></div>
+      ${priceBlock}</div>
+      ${linksHtml(v)}
+      ${v.incl?`<div class="incl"><b>Incluye:</b> ${hl(v.incl,q)}</div>`:''}
+      ${featsHtml(v)}
+      <div class="facts">${facts}</div>${ex}
+      ${(pros||cons)?`<div class="pc"><div><h4>A favor</h4><ul>${pros||'<li class="pro">—</li>'}</ul></div><div><h4>En contra</h4><ul>${cons||'<li class="con">—</li>'}</ul></div></div>`:''}</div>`}).join('')}
+  // barras: solo los que tienen precio
+  const priceRows=all.filter(r=>!r.pending);
+  const max=Math.max(...priceRows.map(r=>r.total));
+  const barRows=[...priceRows].sort((a,b)=>a.total-b.total);
+  document.getElementById('bars').innerHTML=barRows.map((r,i)=>`<div class="bar-row" style="opacity:${r.match?1:.32}"><div class="bar-name">${esc(r.v.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${(r.total/max*100).toFixed(1)}%;background:${palette[i%palette.length]}"></div></div><div class="bar-amt">${fmtM(r.total)}</div></div>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function removeVenue(id){saveCustom(getCustom().filter(v=>v.id!==id));venues=load();render()}
+window.removeVenue=removeVenue;
+document.getElementById('chips').innerHTML=CHIPS.map(c=>`<button class="chip" data-q="${c}">${c}</button>`).join('');
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=document.getElementById('search');s.value=s.value.trim().toLowerCase()===b.dataset.q?'':b.dataset.q;render()});
+document.getElementById('clrSearch').addEventListener('click',()=>{document.getElementById('search').value='';render()});
+let addMode='pp';const pf=document.getElementById('priceFields');
+function renderPriceFields(){let h='';if(addMode==='pp')h=`<div class="field"><label>Precio por persona (sin IVA)</label><input type="number" id="f_pp" placeholder="120000"></div><div class="field"><label>Adicional alcohol p/p (opc.)</label><input type="number" id="f_ppAlc" placeholder="45000"></div>`;else if(addMode==='fijo')h=`<div class="field"><label>Precio total cerrado (sin IVA)</label><input type="number" id="f_fijo" placeholder="9000000"></div><div class="field"><label>Adicional alcohol p/p (opc.)</label><input type="number" id="f_ppAlc" placeholder="43500"></div>`;else h=`<div class="field"><label>Renta fija (sin IVA)</label><input type="number" id="f_renta" placeholder="4780000"></div><div class="field"><label>Menú por persona (sin IVA)</label><input type="number" id="f_pp" placeholder="122000"></div><div class="field"><label>Adicional alcohol p/p (opc.)</label><input type="number" id="f_ppAlc" placeholder="64000"></div>`;pf.innerHTML=h}
+renderPriceFields();
+document.getElementById('modeToggle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;addMode=b.dataset.mode;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));renderPriceFields()});
+document.getElementById('addBtn').addEventListener('click',()=>{const name=val('f_name');if(!name){alert('Ponele un nombre al salón');return}
+  const v={id:'c_'+Date.now(),mode:addMode,name,zone:val('f_zone'),cap:+val('f_cap')||null,ig:val('f_ig'),web:val('f_web'),photos:val('f_ig')||val('f_web'),dir:val('f_dir'),park:val('f_park'),rain:val('f_rain'),pay:val('f_pay'),horario:'',extra:val('f_incl'),incl:val('f_incl'),feats:null,pros:val('f_pros').split(';').map(s=>s.trim()).filter(Boolean),cons:val('f_cons').split(';').map(s=>s.trim()).filter(Boolean),pp:+val('f_pp')||0,fijo:+val('f_fijo')||0,renta:+val('f_renta')||0,ppAlc:+val('f_ppAlc')||0,cost:null};
+  // dar cost a custom
+  const m=addMode,pp=v.pp,fijo=v.fijo,renta=v.renta,ppAlc=v.ppAlc;
+  v.cost=(nn)=>{let s,c;if(m==='pp'){s=pp*nn;c=(pp+ppAlc)*nn}else if(m==='fijo'){s=fijo;c=fijo+ppAlc*nn}else{s=renta+pp*nn;c=renta+(pp+ppAlc)*nn}return{sin:s,con:c}};
+  const c=getCustom();const store={...v};delete store.cost;c.push(store);saveCustom(c);venues=load();render();
+  document.querySelectorAll('.form-body input,.form-body textarea').forEach(el=>el.value='');renderPriceFields();document.querySelector('details.add').open=false});
+// reconstruir cost de los custom guardados
+venues=venues.map(v=>{if(v.cost||v.pending)return v;if(v.mode){const m=v.mode,pp=v.pp||0,fijo=v.fijo||0,renta=v.renta||0,ppAlc=v.ppAlc||0;v.cost=(nn)=>{let s,c;if(m==='pp'){s=pp*nn;c=(pp+ppAlc)*nn}else if(m==='fijo'){s=fijo;c=fijo+ppAlc*nn}else{s=renta+pp*nn;c=renta+(pp+ppAlc)*nn}return{sin:s,con:c}}}return v});
+document.getElementById('clearForm').addEventListener('click',()=>document.querySelectorAll('.form-body input,.form-body textarea').forEach(el=>el.value=''));
+function val(id){const el=document.getElementById(id);return el?el.value.trim():''}
+document.getElementById('resetAll').addEventListener('click',()=>{if(confirm('¿Borrar los salones agregados y volver a los originales?')){localStorage.removeItem('vc_custom');venues=load();venues=venues.map(v=>v);render()}});
+document.getElementById('search').addEventListener('input',render);
+['guests','alcohol','sortBy'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+render();
+</script>
+</body>
+</html>
